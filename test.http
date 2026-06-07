@@ -1,0 +1,53 @@
+@baseUrl = http://localhost:8080
+
+### Kich ban 1: Login ROLE_ADMIN
+# @name adminLogin
+POST {{baseUrl}}/api/gallery/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "123456"
+}
+
+### ROLE_ADMIN xem tat ca artwork
+GET {{baseUrl}}/api/gallery/artworks
+Authorization: Bearer {{adminLogin.response.body.accessToken}}
+
+### Kich ban 2: Login ROLE_ARTIST
+# @name artistLogin
+POST {{baseUrl}}/api/gallery/auth/login
+Content-Type: application/json
+
+{
+  "username": "artist1",
+  "password": "123456"
+}
+
+### ROLE_ARTIST chi xem artwork public va artwork cua minh
+GET {{baseUrl}}/api/gallery/artworks
+Authorization: Bearer {{artistLogin.response.body.accessToken}}
+
+### Kich ban 3: Khong truyen Access Token -> 401
+GET {{baseUrl}}/api/gallery/artworks
+
+### Refresh Access Token
+POST {{baseUrl}}/api/gallery/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{artistLogin.response.body.refreshToken}}"
+}
+
+### Kich ban 4: Logout
+POST {{baseUrl}}/api/gallery/auth/logout
+Authorization: Bearer {{artistLogin.response.body.accessToken}}
+Content-Type: application/json
+
+{
+  "refreshToken": "{{artistLogin.response.body.refreshToken}}"
+}
+
+### Dung Access Token cu sau logout -> 401
+GET {{baseUrl}}/api/gallery/artworks
+Authorization: Bearer {{artistLogin.response.body.accessToken}}
